@@ -1,0 +1,6 @@
+{
+  "name": "SUNU AI ULTRA PRO",
+  "description": "Futuristic anime AI companion with animated expressions, voice assistant, wake word, multilingual chat, AI Image & Music studios, study tools, phone control, and personal memory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

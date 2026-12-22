@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences, character customization, voice, wake word, and onboarding state for SUNU AI ULTRA PRO.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Preferred user display name." },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "bn"], "description": "Conversation language code." },
+        "wakeWord": { "type": "string", "description": "Custom wake phrase, default Hello Maya." },
+        "companionMode": { "type": "boolean", "description": "Whether warm friendly companion tone is enabled." },
+        "selectedOutfit": { "type": "string", "description": "Selected SUNU outfit preset." },
+        "selectedBackground": { "type": "string", "description": "Selected SUNU background preset." },
+        "selectedTheme": { "type": "string", "description": "Selected app theme preset." },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether first-launch setup completed." },
+        "voiceSpeed": { "type": "number", "description": "TTS speech rate between 0.5 and 2.0." },
+        "voicePitch": { "type": "number", "description": "TTS pitch between 0.5 and 2.0." },
+        "voiceName": { "type": "string", "description": "Selected TTS voice identifier." },
+        "aiProvider": { "type": "string", "description": "Selected AI provider (firebase_ai or custom_openai)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "wakeWord", "companionMode", "selectedOutfit", "selectedBackground", "selectedTheme", "onboardingCompleted", "voiceSpeed", "voicePitch", "voiceName", "aiProvider", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A chat session thread between the user and SUNU.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "mode": { "type": "string", "enum": ["chat", "companion", "study", "coding", "search"] },
+        "preview": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "mode", "preview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A single message within a conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "attachmentType": { "type": "string", "enum": ["none", "image", "pdf", "search"] },
+        "attachmentLabel": { "type": "string" },
+        "sourceLinks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "text", "attachmentType", "createdAt", "updatedAt"]
+    },
+    "PersonalMemory": {
+      "title": "PersonalMemory",
+      "description": "User-approved facts and preferences SUNU remembers across sessions.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["name", "language", "preference", "topic", "setting", "other"] },
+        "memoryKey": { "type": "string" },
+        "memoryValue": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "memoryKey", "memoryValue", "createdAt", "updatedAt"]
+    },
+    "SavedTrack": {
+      "title": "SavedTrack",
+      "description": "AI-generated lyrics and optional music track metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "style": { "type": "string" },
+        "lyrics": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["lyrics_ready", "audio_ready"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "style", "lyrics", "status", "createdAt", "updatedAt"]
+    },
+    "StudioImageMeta": {
+      "title": "StudioImageMeta",
+      "description": "Metadata for AI Studio generated images (actual bitmap stored locally on device).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "prompt": { "type": "string" },
+        "style": { "type": "string", "enum": ["anime", "gaming_pfp", "logo", "wallpaper", "edit"] },
+        "aspectRatio": { "type": "string" },
+        "localPath": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "prompt", "style", "aspectRatio", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user SUNU settings and customization profile."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User's conversation threads."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside a user conversation."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/PersonalMemory" },
+      "description": "User-approved personal memory entries."
+    },
+    "/users/{userId}/music_tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/SavedTrack" },
+      "description": "Saved AI lyrics and music tracks."
+    },
+    "/users/{userId}/studio_prompts/{itemId}": {
+      "schema": { "$ref": "#/entities/StudioImageMeta" },
+      "description": "Saved AI Image Studio prompt metadata."
+    }
+  }
+}
